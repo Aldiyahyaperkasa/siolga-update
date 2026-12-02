@@ -1,0 +1,290 @@
+<?= $this->extend('admin_cabor/layout') ?>
+<?= $this->section('konten') ?>
+
+<style>
+td {
+    color: #000 !important;
+}
+.filter-panel {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(47, 58, 140, 0.08);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px;
+}
+
+.filter-field { 
+    flex: 1; 
+    min-width: 230px; 
+}
+.filter-field label { 
+    font-weight: 600; 
+    color: #2F3A8C; 
+    font-size: 0.9rem; 
+    margin-bottom: 6px; 
+}
+
+.search-box {
+    display: flex; 
+    align-items: center;
+    border: 1px solid #c5c5e0; 
+    border-radius: 8px;
+    padding: 6px 10px; 
+    background: #fafbff;
+    transition: all 0.25s ease;
+}
+.search-box i { 
+    color: #2F3A8C; 
+    margin-right: 8px; 
+}
+.search-box input { 
+    border: none; 
+    outline: none; 
+    flex: 1; 
+    background: transparent; 
+    font-size: 0.9rem; 
+}
+
+select {
+    width: 100%; border: 1px solid #c5c5e0;
+    border-radius: 8px; padding: 6px 10px;
+    font-size: 0.9rem; background-color: #fafbff;
+}
+select:focus { 
+    border-color: #2F3A8C; 
+    box-shadow: 0 0 0 3px rgba(47,58,140,0.15); 
+    outline: none; 
+}
+
+.filter-actions { 
+    display: 
+    flex; gap: 10px; 
+    align-items: center; 
+}
+.btn-blue {
+    background: linear-gradient(90deg, #2F3A8C 0%, #FF6B00 100%);
+    color: #fff; 
+    border: none; 
+    border-radius: 8px;
+    padding: 8px 18px; 
+    font-weight: 600; 
+    cursor: pointer;
+}
+.btn-blue:hover { 
+    background: #2F3A8C; 
+    color: #fff; 
+    transform: translateY(-1px); 
+}
+
+.btn-outline {
+    background: transparent; 
+    border: 1px solid #2F3A8C; 
+    color: #2F3A8C;
+    border-radius: 8px; 
+    padding: 8px 18px; 
+    font-weight: 600;
+    cursor: pointer; 
+    transition: all 0.25s ease; 
+    text-decoration: none;
+}
+.btn-outline:hover { 
+    background: #FF7F00; 
+    color: #fff; 
+    border-color: #FF7F00; 
+}
+
+@media (max-width: 768px) { 
+    .filter-row { 
+        flex-direction: column; 
+    } 
+}
+</style>
+
+<div class="page-heading mb-4">
+    <h3 class="fw-bold text-dark">
+        <i class="bi bi-person-workspace text-primary me-2"></i> Data Fisioterapis
+    </h3>
+    <p class="text-muted">Manajemen data fisioterapis untuk setiap cabang olahraga yang terdaftar</p>
+</div>
+
+<div class="page-content">
+    <section class="row">
+        <div class="col-12">
+
+            <!-- ALERT -->
+            <?php if(session()->getFlashdata('success')): ?>
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <?= session()->getFlashdata('success'); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php elseif(session()->getFlashdata('error')): ?>
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    <?= session()->getFlashdata('error'); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
+            <form method="get" action="<?= base_url('admin-cabor/tenaga-olahraga/fisioterapis') ?>" class="filter-panel mb-4">
+                <div class="filter-row">
+
+                    <!-- Search -->
+                    <div class="filter-field">
+                        <label for="search">Pencarian</label>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" name="search" id="search" value="<?= esc($search ?? '') ?>" placeholder="Cari nama fisioterapis...">
+                        </div>
+                    </div>
+
+                    <!-- Filter Cabor -->
+                    <!-- <div class="filter-field">
+                        <label for="cabor">Cabang Olahraga</label>
+                        <select name="cabor" class="form-select">
+                            <option value="">-- Semua Cabang Olahraga --</option>
+                            <?php /* foreach ($caborList as $cb): ?>
+                                <option value="<?= $cb['id_cabor'] ?>" <?= ($caborFilter ?? '') == $cb['id_cabor'] ? 'selected' : '' ?>>
+                                    <?= esc($cb['kode_cabor']) ?> - <?= esc($cb['nama_cabor']) ?>
+                                </option>
+                            <?php endforeach; */ ?>
+                        </select>
+                    </div> -->
+
+                    <!-- Tombol -->
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-blue"><i class="bi bi-funnel me-1"></i> Terapkan</button>
+                        <a href="<?= site_url('admin-cabor/tenaga-olahraga/fisioterapis') ?>" class="btn-outline">
+                            <i class="bi bi-arrow-repeat me-1"></i> Reset
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+            <!-- CARD TABEL -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="bi bi-list-task text-primary me-2"></i> Daftar Fisioterapis
+                    </h5>
+                    <a href="<?= site_url('admin-cabor/tenaga-olahraga/fisioterapis/create') ?>" 
+                       class="btn btn-sm btn-primary rounded-pill shadow-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Fisioterapis
+                    </a>
+                </div>
+
+                <div class="card-body mt-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center table-fisio">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%;">#</th>
+                                    <th class="text-start">Nama Lengkap</th>
+                                    <th>Umur</th>
+                                    <th>Gender</th>
+                                    <th>Tanggal Lahir</th>
+                                    <th>Posisi</th>
+                                    <!--<th>Cabor</th>-->
+                                    <th>Asal</th>                                    
+                                    <th>Level</th>
+                                    <th>Sertifikat</th>
+                                    <th style="width: 15%;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if(!empty($fisioterapis)): ?>
+                                    <?php
+                                        $perPage     = $pager->getPerPage('fisioterapis') ?? 10;
+                                        $currentPage = $pager->getCurrentPage('fisioterapis');
+                                        $no = 1 + ($perPage * ($currentPage - 1));
+
+                                        foreach ($fisioterapis as $row):
+                                    ?>
+                                        <tr>
+                                            <td><?= $no++; ?></td>
+                                            <td class="text-start fw-medium"><?= esc($row['nama_lengkap']); ?></td>
+                                            <td><?= esc($row['umur']); ?></td>
+                                            <td><?= esc($row['gender']); ?></td>
+                                            <td><?= date('d M Y', strtotime($row['tanggal_lahir'])); ?></td>
+                                            <td><?= esc($row['posisi']); ?></td>
+                                            <?php /*
+                                                <td>
+                                                    <?= esc($row['kode_cabor']); ?> -<br> <?= esc($row['nama_cabor']); ?>
+                                                </td>
+                                            */ ?>    
+                                            <td><?= esc($row['asal']); ?></td>
+                                            <td>
+                                                <span class="badge rounded-pill bg-gradient bg-primary px-3">
+                                                    <?= esc($row['level']); ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <?php if(!empty($row['sertifikat'])): ?>
+                                                    <a href="<?= base_url('uploads/sertifikat/'.$row['sertifikat']) ?>" 
+                                                       target="_blank" 
+                                                       class="btn btn-sm btn-outline-success rounded-pill">
+                                                        <i class="bi bi-file-earmark-text me-1"></i> Lihat
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="text-muted">-</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <a href="<?= site_url('admin-cabor/tenaga-olahraga/fisioterapis/edit/'.$row['id_tenaga']) ?>" 
+                                                       class="btn btn-sm btn-outline-info rounded-circle" 
+                                                       data-bs-toggle="tooltip" title="Edit">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+                                                    <a href="<?= site_url('admin-cabor/tenaga-olahraga/fisioterapis/delete/'.$row['id_tenaga']) ?>" 
+                                                       onclick="return confirm('Yakin ingin menghapus data ini?')" 
+                                                       class="btn btn-sm btn-outline-danger rounded-circle"
+                                                       data-bs-toggle="tooltip" title="Hapus">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted py-4">
+                                            <i class="bi bi-inbox me-2"></i> Belum ada data Fisioterapis
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">
+                            Halaman <?= $pager->getCurrentPage('fisioterapis') ?> dari <?= $pager->getPageCount('fisioterapis') ?>
+                        </small>
+                        <?= $pager->links('fisioterapis', 'fisioterapis_pagination') ?>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+</div>
+
+<script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+</script>
+
+<?= $this->endSection() ?>
